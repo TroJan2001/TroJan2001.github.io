@@ -1,0 +1,10 @@
+---
+interface Props { label: string; title: string; caption: string; replay?: boolean; step?: number }
+const { label, title, caption, replay = true, step } = Astro.props;
+---
+<figure class="figure" {...replay ? { 'data-play': '' } : {}} data-step={step}>
+  <div class="figure-top"><span class="mono-label dim">{label}</span>{replay && <button type="button" class="replay js-only" data-replay>↻ Replay</button>}</div>
+  <div class="figure-title">{title}</div>
+  <slot />
+  <figcaption>{caption}</figcaption>
+</figure>

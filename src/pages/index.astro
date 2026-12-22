@@ -1,0 +1,217 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Link from '../components/Link.astro';
+import type { IconName } from '../data/icons';
+import { site, status } from '../data/site';
+import { research } from '../data/research';
+import { skills } from '../data/skills';
+import { about, education, experience, notes } from '../data/about';
+import photo from '../assets/photo.jpg';
+import openplc from '../assets/openplc.png';
+
+const posts = (await getCollection('writing', (p) => !p.data.draft)).sort((a, b) => a.data.order - b.data.order);
+const stack: [IconName, string][] = [['java', 'Java'], ['spring', 'Spring Boot'], ['react', 'React'], ['typescript', 'TypeScript'], ['postgresql', 'PostgreSQL']];
+const top = notes.areas[0][1];
+const profiles: [IconName, string, string][] = [
+  ['github', 'GitHub', site.links.github],
+  ['hackerone', 'HackerOne', site.links.hackerone],
+  ['intigriti', 'Intigriti', site.links.intigriti],
+  ['linkedin', 'LinkedIn', site.links.linkedin],
+];
+---
+<Base>
+  <main id="main">
+    <section class="hero">
+      <div class="intro">
+        <div class="who">
+          <Image src={photo} alt="" width={64} height={64} densities={[1, 2]} loading="eager" class="face" />
+          <div>
+            <div class="mono-label">NOUREDDIN LUTFI · AKA TR0JAN</div>
+            <div class="job">Computer Engineer</div>
+          </div>
+        </div>
+        <h1>Offensive security engineer and vulnerability researcher.</h1>
+        <p class="lead">I look for security flaws in systems people depend on: industrial controllers, emergency call systems and cloud platforms. CISA credited me with CVE-2026-126088 in OpenPLC (CVSS v4 9.2, v3.1 8.1). I also design and build production software.</p>
+        <div class="buttons">
+          <a class="button solid" href="#research">See the research</a>
+          <a class="button" href={site.resume} target="_blank" rel="noopener">Download resume</a>
+        </div>
+      </div>
+      <div class="term status" data-play>
+        <div class="line command"><span class="acc">$</span> <span class="typed">cat status</span><span class="cursor typing" aria-hidden="true"></span></div>
+        {status.map(([k, v]) => <div class="line"><span class="key">{k}</span><span>{v.split(/(CVE-[\d-]+)/).map((x) => x.startsWith('CVE-') ? <span class="keep">{x}</span> : x)}</span></div>)}
+        <div class="line" aria-hidden="true"><span class="acc">$</span> <span class="cursor idle"></span></div>
+        <button type="button" class="again js-only" data-replay aria-label="Run cat status again" title="Run again"><Icon name="again" size={16} /></button>
+      </div>
+    </section>
+
+    <section id="research" class="block">
+      <div class="label">01 / RESEARCH</div>
+      <h2>Vulnerability research</h2>
+      <p class="sub">Each entry shows its current status. Details are published once the vendor has shipped a fix.</p>
+      <div class="table rise">
+        <div class="row head" aria-hidden="true"><div>TARGET</div><div>AREA</div><div>STATUS</div><div>REFERENCE</div></div>
+        {research.map((r) => (
+          <div class="row">
+            <div class="target">
+              <span class:list={['tile', r.icon]} aria-hidden="true">{r.icon === 'openplc' ? <Image src={openplc} alt="" width={20} height={20} densities={[1, 2, 3]} /> : <Icon name={r.icon} />}</span>
+              <span>{r.target}</span>
+            </div>
+            <div class="area">{r.area}</div>
+            <div><span class:list={['pill', { live: r.status === 'Published' }]}>{r.status}</span></div>
+            <div class:list={['ref', { mono: r.facts }]}>
+              {r.facts?.map((f) => <><span class="keep">{f}</span> · </>)}{r.note}{' '}{r.link && <Link class="tap under" href={r.link.href}>{r.link.label}</Link>}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="callout rise">
+        <div class="mono-label">IN THE PIPELINE</div>
+        <p>More reports across industrial, open-source and cloud vendors are in coordinated disclosure or triage. They get their own rows once fixed.</p>
+      </div>
+    </section>
+
+    <section id="writing" class="block">
+      <div class="label">02 / WRITING</div>
+      <h2>Write-ups</h2>
+      <p class="sub">Technical write-ups of fixed vulnerabilities and my own security projects. <a class="tap under" href="/rss.xml"><Icon name="rss" size={15} class="inline" />Follow by RSS</a></p>
+      <div class="cards">
+        {posts.map((p) => (
+          <a class="card post rise" href={`/writing/${p.id}/`}>
+            <div class="badge">{p.data.badge}</div>
+            <div class="post-text">
+              <div class="kind">{p.data.kind}</div>
+              <h3>{p.data.title}</h3>
+              <p>{p.data.summary}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section id="projects" class="block">
+      <div class="label">03 / PROJECTS</div>
+      <h2>Selected work</h2>
+      <div class="cards">
+        <article class="card project rise">
+          <div class="text">
+            <div class="mono-label small">ENGINEERING · PALMETTO ENERGY SOLUTIONS (DBA WIRED)</div>
+            <h3>Multi-tenant ERP platform</h3>
+            <p>I designed and built this ERP for sales companies as its primary engineer. It runs deals, commissions and payroll in one place, and any company can run on it as a separate client.</p>
+            <ul class="points">
+              <li><strong>Built to be configured.</strong> Each client's workflows, pay rules and permissions are settings, not code changes.</li>
+              <li><strong>Security, end to end.</strong> I owned access control, data isolation, authentication and audit logging, and applied the same controls to its LLM features.</li>
+              <li><strong>In production.</strong> Automated build, test and release, tuned for heavy pay calculations.</li>
+            </ul>
+            <dl class="numbers"><div><dt>active users a month</dt><dd>200+</dd></div><div><dt>primary engineer</dt><dd>1</dd></div></dl>
+            <div class="stack">{stack.map(([i, n]) => <span><Icon name={i} size={15} />{n}</span>)}</div>
+          </div>
+          <div class="picture">
+            <div class="clients" data-play data-step="70">
+              {['Client A', 'Client B', 'Client C'].map((c) => (
+                <div class="client"><div>{c}</div><i aria-hidden="true"></i>{['own data', 'own pay rules', 'own roles'].map((o) => <div class="own part">{o}</div>)}</div>
+              ))}
+            </div>
+            <p class="caption">One platform. Each client sees only its own side.</p>
+          </div>
+        </article>
+
+        <article class="card project rise">
+          <div class="text">
+            <div class="mono-label small">DHS-FUNDED RESEARCH · iSTAR LAB, TEXAS A&M</div>
+            <h3>Next Generation 911 (NG911) security</h3>
+            <p>NG911 moves emergency calls from phone lines to internet-based systems. As a research assistant, I tested the security of NG911 systems in a testbed and recommended fixes to the vendors.</p>
+            <div class="mono dim">Jan to Aug 2025 · SIPp · SIPVicious · Scapy · Nmap · Burp Suite · Python</div>
+          </div>
+          <div class="picture">
+            <div class="mono-label small dim">THE PATH OF A CALL</div>
+            <div class="path" data-play data-step="240">
+              <div class="stop part"><b>Caller</b><span>dials 911</span></div>
+              <div class="arrow part" aria-hidden="true">→</div>
+              <div class="stop part"><b>NG911 network</b><span>routes the call</span></div>
+              <div class="arrow part" aria-hidden="true">→</div>
+              <div class="stop part"><b>Call taker</b><span>answers</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card project rise">
+          <div class="text">
+            <div class="mono-label small">SECURITY · OPEN ON GITHUB · STILL GROWING</div>
+            <h3>Cybersecurity knowledge base</h3>
+            <p>My working reference for security testing. It starts with method, from scoping and threat modeling to reporting. Then it goes area by area, with index pages that connect techniques, tools and commands. Built from hands-on labs, coursework and research, and I keep adding to it.</p>
+            <dl class="numbers"><div><dt>linked notes</dt><dd>300+</dd></div><div><dt>areas</dt><dd>20</dd></div><div><dt>code blocks</dt><dd>850+</dd></div></dl>
+            <Link class="more" href="https://github.com/TroJan2001/Notes"><Icon name="github" size={14} class="inline" />Browse the notes <span class="go-right" aria-hidden="true">→</span></Link>
+          </div>
+          <div class="picture" data-play>
+            <div class="mono-label small dim">NOTES BY AREA</div>
+            {notes.areas.map(([name, n]) => (
+              <div class="bar-row"><span>{name}</span><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="rail" width="100" height="6" /><rect class="meter" width={(n / top) * 100} height="6" /></svg><span class="count">{n}</span></div>
+            ))}
+            <div class="chips small">{notes.more.map((m) => <span>{m}</span>)}</div>
+          </div>
+        </article>
+
+        <article class="card mini rise">
+          <div class="kind">AI SECURITY</div>
+          <h3>AI malware detector</h3>
+          <p>A LightGBM detector with an outlier model for custom packers, served from Docker. Placed first on defense in a graduate course contest. Team project; I led the defense.</p>
+          <div class="more-row">
+            <Link class="more" href="https://github.com/TroJan2001/LGBM-AI-Malware-Detector"><Icon name="github" size={14} class="inline" />GitHub <span class="go-right" aria-hidden="true">→</span></Link>
+            <a class="more" href="/writing/guilty-until-proven-benign/">Write-up <span class="go-right" aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="card mini rise">
+          <div class="kind">CLOUD</div>
+          <h3>Secure AWS VPC</h3>
+          <p>Public and private subnets, a load balancer and Route 53 for a web application. Built during the Atypon (Wiley) training program.</p>
+          <div class="more-row"><Link class="more" href="https://github.com/TroJan2001/AWS-VPC-Web-Application-Infrastructure"><Icon name="github" size={14} class="inline" />GitHub <span class="go-right" aria-hidden="true">→</span></Link></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="skills" class="block">
+      <div class="label">04 / SKILLS</div>
+      <h2>Skills and tools</h2>
+      <p class="sub">Grouped by the kind of work I do with them.</p>
+      <div class="folds">
+        {skills.map((s, i) => (
+          <details name="skills" open={i === 0}>
+            <summary><span class="fold-name">{s.name}</span><span class="fold-where">{s.where}</span><span class="plus" aria-hidden="true">+</span></summary>
+            <div class="fold-body">
+              <div class="chips">{s.tools.map((t) => <span>{t}</span>)}</div>
+              <p>{s.text} <a class="tap more-text" href={s.link}>See the work <span class="go-right" aria-hidden="true">→</span></a></p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section id="about" class="block about">
+      <Image src={photo} alt="Noureddin Lutfi in a gray suit and red tie" width={220} height={220} densities={[1, 2]} class="portrait rise" />
+      <div class="about-text">
+        <div class="label">05 / ABOUT</div>
+        <h2 class="hide">About me</h2>
+        <div class="prose">{about.map((p) => <p>{p}</p>)}</div>
+        <div class="lists">
+          <div><h3 class="mono-label small dim">EXPERIENCE</h3><ul>{experience.map(([a, b]) => <li><b>{a}</b><span>{b}</span></li>)}</ul></div>
+          <div><h3 class="mono-label small dim">EDUCATION AND COMPETITIONS</h3><ul>{education.map(([a, b]) => <li><b>{a}</b><span>{b}</span></li>)}</ul></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="block">
+      <div class="contact rise">
+        <div class="contact-text"><h2>Get in touch</h2><p>Email, or find me on the platforms below.</p></div>
+        <div class="contact-buttons">
+          <a class="button solid" href={site.resume} target="_blank" rel="noopener"><Icon name="download" />Resume (PDF)</a>
+          <button type="button" class="button js-only" data-copy-email aria-live="polite"><Icon name="mail" /><span>Copy email</span></button>
+          {profiles.map(([i, n, h]) => <Link class="button" href={h}><Icon name={i} />{n}</Link>)}
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>

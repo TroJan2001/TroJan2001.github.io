@@ -1,0 +1,20 @@
+---
+// Two cards side by side.
+interface Card { tag: string; title: string; text: string; foot: string }
+interface Props { cards: Card[]; versus?: boolean }
+const { cards, versus = false } = Astro.props;
+---
+<div class:list={['pair', { versus }]}>
+  {cards.map((c) => <div><div class="tag">{c.tag}</div><div class="t">{c.title}</div><p>{c.text}</p><p class="f">{c.foot}</p></div>)}
+</div>
+<style>
+  .pair { display: flex; flex-wrap: wrap; gap: 16px; margin: 24px 0; }
+  .pair > div { flex: 1 1 240px; min-width: 0; padding: 18px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  .versus > div { border-top: 3px solid var(--info); }
+  .versus > div + div { border-top-color: var(--bad); }
+  .tag { font: 12px var(--mono); letter-spacing: 0.08em; color: var(--accent); margin-bottom: 8px; }
+  .versus .tag { color: var(--info); } .versus > div + div .tag { color: var(--bad); }
+  .t { font: 600 19px/1.3 var(--display); margin-bottom: 8px; }
+  p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--muted); }
+  .f { margin-top: 10px; font-size: 14px; color: var(--dim); }
+</style>

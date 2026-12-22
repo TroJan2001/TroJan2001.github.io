@@ -1,0 +1,61 @@
+---
+import Figure from './Figure.astro';
+// Each row is a track, drawn left to right in time. The classes set where a bar starts and how long it lasts.
+interface Props { label: string; title: string; caption: string; broken?: boolean }
+const { broken = false, ...rest } = Astro.props;
+const rows = broken
+  ? [['Request A', 'check a', 'create a'], ['Request B', 'check b', 'create b'], ['Request C', 'check c', 'create c']]
+  : [['Request A', 'check first', 'create first'], ['Request B', 'check late', 'reject late']];
+const words: Record<string, string> = { check: 'check', create: 'create', reject: '401' };
+---
+<Figure {...rest}>
+  <div class="race-scroll">
+    <div class:list={['race', { broken }]}>
+      <div class="sweep" aria-hidden="true"><div></div></div>
+      {broken && <div class="window"><span>RACE WINDOW: NOBODY HAS COMMITTED YET</span></div>}
+      {rows.map(([name, ...bars]) => (
+        <div class="track-row"><div class="who-label">{name}</div><div class="track">{bars.map((b) => <div class={`span ${b}`}>{words[b.split(' ')[0]]}</div>)}</div></div>
+      ))}
+      <div class="track-row"><div class="who-label">Database</div><div class="track"><div class="span empty">0 users</div><div class="span full">{broken ? '3 admins' : '1 admin'}</div></div></div>
+    </div>
+  </div>
+  {broken && <div class="legend"><span class="k-check">checks for existing users</span><span class="k-create">creates the account</span><span class="k-reject">rejected</span></div>}
+</Figure>
+<style>
+  .race-scroll { overflow-x: auto; padding-top: 2px; }
+  .race { position: relative; min-width: 300px; }
+  .race.broken { margin-top: 30px; padding-top: 10px; }
+  .track-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+  .who-label { flex: 0 0 74px; font: 12px var(--mono); color: var(--dim); }
+  .track { position: relative; flex: 1 1 0; min-width: 0; height: 42px; }
+  .span { position: absolute; top: 6px; height: 30px; border-radius: 6px; border: 1px solid; display: flex; align-items: center; justify-content: center; font: 12px var(--mono); }
+  .check { color: var(--info); background: color-mix(in srgb, var(--info) 8%, transparent); }
+  .create { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .reject { color: var(--bad); border-style: dashed; background: color-mix(in srgb, var(--bad) 8%, transparent); }
+  .empty { color: var(--dim); border: 1px dashed var(--edge); }
+  .full { color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); left: 60%; width: 38%; }
+  .check.first { left: 2%; width: 26%; } .create.first { left: 32%; width: 26%; }
+  .check.late { left: 62%; width: 16%; } .reject.late { left: 80%; width: 18%; }
+  .empty { left: 2%; width: 56%; }
+  .check.a { left: 2%; width: 20%; } .check.b { left: 8%; width: 20%; } .check.c { left: 14%; width: 20%; }
+  .create.a { left: 52%; width: 20%; } .create.b { left: 58%; width: 20%; } .create.c { left: 64%; width: 20%; }
+  .broken .empty { width: 48%; }
+  .broken .full { left: 52%; width: 46%; color: var(--bad-text); border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+  .window { position: absolute; left: 86px; right: 0; top: 0; bottom: 0; pointer-events: none; }
+  .window::before { content: ''; position: absolute; left: 0; top: -2px; bottom: -2px; width: 50%; border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 7%, transparent); border-radius: 8px; }
+  .window span { position: absolute; left: 8px; top: -22px; font: 11.5px var(--mono); letter-spacing: 0.06em; color: var(--accent); white-space: nowrap; }
+  .sweep { position: absolute; left: 86px; right: 0; top: 0; bottom: 0; overflow: hidden; pointer-events: none; }
+  .sweep div { height: 100%; border-left: 2px solid var(--accent); opacity: 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font: 12px var(--mono); color: var(--dim); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend span::before { content: ''; width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--info); }
+  .legend .k-create::before { background: var(--accent); border-color: var(--accent); }
+  .legend .k-reject::before { border: 1px dashed var(--bad); }
+  @media (max-width: 640px) {
+    .track-row { gap: 8px; }
+    .who-label { flex-basis: 64px; font-size: 11px; }
+    .span { font-size: 11px; }
+    .window, .sweep { left: 72px; }
+    .window span { font-size: 10px; letter-spacing: 0; }
+  }
+</style>

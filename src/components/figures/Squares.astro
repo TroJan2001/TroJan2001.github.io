@@ -1,0 +1,24 @@
+---
+import Figure from './Figure.astro';
+const wrong = 38;
+const total = 62;
+---
+<Figure label="FIGURE 1" title="Two sets of clean files, two very different results" caption="Each square is one clean file. The red ones did nothing wrong." step={18}>
+  <div class="sets">
+    <div class="few"><div class="mono-label dim plain">CONTEST FOLDER, 2 FILES</div><div class="grid" aria-hidden="true"><i></i><i></i></div><div class="big good">0% wrong</div><p>Meets the 1% target</p></div>
+    <div class="many"><div class="mono-label dim plain">MY TEST SET, 62 FILES</div><div class="grid" aria-hidden="true">{Array.from({ length: total }, (_, i) => <i class:list={['part', { bad: i < wrong }]}></i>)}</div><div class="big bad-text">61% wrong</div><p>Misses the 1% target by a wide margin</p></div>
+  </div>
+  <div class="legend"><span><i></i>clean file, passed</span><span><i class="bad"></i>clean file, wrongly flagged</span></div>
+</Figure>
+<style>
+  .sets { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 20px; }
+  .few { flex: 1 1 160px; min-width: 0; } .many { flex: 2 1 300px; min-width: 0; }
+  .plain { letter-spacing: 0; margin-bottom: 12px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  i { width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid var(--good); flex: none; }
+  i.bad { background: var(--bad); border-color: var(--bad); }
+  .big { font: 700 28px/1.2 var(--display); margin-top: 14px; } .good { color: var(--good); } .bad-text { color: var(--bad); }
+  p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 20px; font: 12px var(--mono); color: var(--dim); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; } .legend i { width: 12px; height: 12px; border-radius: 3px; }
+</style>

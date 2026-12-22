@@ -1,0 +1,17 @@
+---
+interface Props { totals: [string, string][]; events: { date: string; text: string; big?: boolean }[] }
+const { totals, events } = Astro.props;
+---
+<div class="totals">{totals.map(([n, t]) => <div><b>{n}</b><span>{t}</span></div>)}</div>
+<ol class="events">{events.map((e) => <li class:list={{ big: e.big }}><time>{e.date}</time>{e.text}</li>)}</ol>
+<style>
+  .totals { display: flex; flex-wrap: wrap; gap: 16px; margin: 20px 0 28px; }
+  .totals > div { flex: 1 1 150px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  b { display: block; font: 700 32px/1.2 var(--display); color: var(--accent); }
+  .totals span { font-size: 14.5px; color: var(--muted); }
+  .events { list-style: none; margin: 0 0 0 1px; padding: 0 0 0 24px; border-left: 2px solid var(--line); display: flex; flex-direction: column; gap: 20px; }
+  li { position: relative; font-size: 16.5px; line-height: 1.55; }
+  li::before { content: ''; position: absolute; left: -31px; top: 5px; width: 9px; height: 9px; border: 2px solid var(--edge); border-radius: 50%; background: var(--bg); }
+  .big::before { border-color: var(--accent); background: var(--accent); }
+  time { display: block; font: 13px/1.6 var(--mono); color: var(--dim); }
+</style>

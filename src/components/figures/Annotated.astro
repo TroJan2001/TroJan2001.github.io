@@ -1,0 +1,31 @@
+---
+// Code with highlighted lines and a short note at the end of a line.
+interface Line { code: string; comment?: string; note?: string; mark?: boolean }
+interface Props { file: string; language: string; lines: Line[] }
+const { file, language, lines } = Astro.props;
+const width = Math.max(...lines.filter((l) => l.comment).map((l) => l.code.length)) + 3;
+---
+<div class="code">
+  <div class="code-top"><span>{file}</span><span>{language}</span></div>
+  <div class="code-body">
+    {lines.map((l, i) => (
+      <div class:list={['code-line', { mark: l.mark }]}><span class="n" aria-hidden="true">{i + 1}</span><span class="c">{l.code}{l.comment && <span class="remark">{' '.repeat(width - l.code.length)}{l.comment}</span>}</span>{l.note && <span class="note">{l.note}</span>}</div>
+    ))}
+  </div>
+</div>
+<style>
+  .code { margin: 24px 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--code); }
+  .code-top { display: flex; justify-content: space-between; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); font: 12px var(--mono); color: var(--dim); }
+  .code-body { overflow-x: auto; padding: 14px 0; font: 13.5px/1.85 var(--mono); color: var(--nav); }
+  .code-line { display: flex; padding: 0 16px; min-height: 1.85em; }
+  .mark { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .n { flex: 0 0 28px; color: var(--count); }
+  .c { white-space: pre; }
+  .note { margin-left: auto; padding-left: 16px; color: var(--accent); font-size: 11.5px; letter-spacing: 0.06em; white-space: nowrap; }
+  @media (max-width: 640px) {
+    .code-line { flex-wrap: wrap; }
+    .c { flex: 1 1 0; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .note { flex: 0 0 100%; margin: 0; padding-left: 28px; }
+    .remark { display: block; white-space: pre-line; padding-left: 32px; font-size: 12px; }
+  }
+</style>

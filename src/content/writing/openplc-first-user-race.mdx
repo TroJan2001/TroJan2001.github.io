@@ -1,0 +1,110 @@
+---
+title: 'OpenPLC Runtime: from advisory to root cause'
+summary: How CVE-2026-126088 works, why it scored 9.2 (CVSS v4) and 8.1 (v3.1), and how version 4.3.0 fixes it.
+published: 2026-12-22
+minutes: 4
+order: 1
+kind: ICS · VULNERABILITY
+badge: CVE-2026-126088
+tags: [ICS, Race condition, CWE-362, CISA]
+facts:
+  - { label: CVE, value: [CVE-2026-126088] }
+  - { label: ADVISORY, value: [CISA ICSA-26-323-01] }
+  - { label: CVSS, value: [v4 9.2 Critical, v3.1 8.1 High] }
+  - { label: FIXED IN, value: [OpenPLC Runtime 4.3.0] }
+  - { label: WEAKNESS, value: [CWE-362 race condition] }
+  - { label: PUBLISHED, value: ['2026-11-19'] }
+short: A brand-new OpenPLC device lets anyone create the first admin account without logging in. That is by design. The bug is that the code checks "is anyone here yet?" and creates the account as two separate steps, so simultaneous requests all get in.
+---
+import Annotated from '../../components/figures/Annotated.astro';
+import Race from '../../components/figures/Race.astro';
+import Chips from '../../components/figures/Chips.astro';
+import Steps from '../../components/figures/Steps.astro';
+import Timeline from '../../components/figures/Timeline.astro';
+import Link from '../../components/Link.astro';
+
+## Summary
+
+OpenPLC Runtime lets you create the first administrator account without logging in. That is intentional: a brand-new device has no users, so there is nobody to log in as. The problem was how the runtime decided the device was new. It checked whether any user existed, and then, as a separate step, created the user.
+
+When several requests arrived at the same moment, they all passed the check before any of them had saved an account. Each was then treated as the first user and given the administrator role. The real operator's account works normally, so nothing looks wrong.
+
+## The bug
+
+The check and the creation are two separate operations, with no lock, mutex or unique constraint tying them together. This is a time-of-check to time-of-use (TOCTOU) race, a textbook case of CWE-362.
+
+<Annotated file="webserver/restapi.py (simplified)" language="Python" lines={[
+  { code: 'users_exist = User.query.first() is not None', note: '1 · CHECK', mark: true },
+  { code: '' },
+  { code: 'if not users_exist:' },
+  { code: '    role = ADMIN_ROLE', comment: '# no authentication needed' },
+  { code: 'else:' },
+  { code: '    ...', comment: '# require a token and admin role' },
+  { code: '' },
+  { code: 'db.session.add(user)', note: '2 · USE', mark: true },
+  { code: 'db.session.commit()', mark: true },
+]} />
+
+<Race label="FIGURE 1a" title="One request at a time: it works" caption="The first request finds an empty table and creates the admin. By the time the second request checks, a user exists, so it gets a 401." />
+
+<Race broken label="FIGURE 1b" title="Several requests at once: it breaks" caption="Every request runs its check before any of them has saved an account, so all of them see an empty table and all of them become administrators." />
+
+## When it applies
+
+The device is exposed whenever it has no user accounts: a new installation before setup is finished, after a factory reset, after a container restart with a clean volume, or after the user database is cleared. The attacker does not need to lock the real operator out. Their accounts simply appear next to it.
+
+### Why a configured device was not safe by design
+
+Finishing setup closes the window, but only while the user table has something in it. The code decided whether to require a login by asking one question: is the table empty? It kept no separate record that setup had already been completed.
+
+So a configured device was protected by its data, not by its design. If someone found another way to clear or reset the user accounts, the unauthenticated path would open again on a device that was already set up and running, and the race could be used there too. That is a hypothetical chain that needs a second flaw. I did not demonstrate one.
+
+## How I verified it
+
+All testing used a local Docker lab with OpenPLC Runtime 4.2.4, and no production systems. On a fresh instance, five simultaneous account-creation requests all returned the admin role. I then confirmed it three ways: the response bodies, a separate login to each of the five accounts, and a listing of the user table from the server's side.
+
+## Why it scored 9.2 and 8.1
+
+CISA published a CVSS v4.0 score of 9.2 Critical next to the 8.1 High score that the vendor and I agreed on under v3.1. The vector explains it. The remaining conditions are what keep it under 10.
+
+<Chips hot="C / I / A" items={[['AV', 'Network'], ['PR', 'None'], ['UI', 'None'], ['C / I / A', 'All high'], ['AC', 'High'], ['AT', 'Present']]} />
+
+## Fix and what to do
+
+OpenPLC Runtime 4.3.0 serializes the bootstrap path, so exactly one unauthenticated administrator can be created. It also saves a permanent record when the first administrator is created. On a device first set up with 4.3.0, deleting the user accounts alone no longer reopens the unauthenticated path. If you run OpenPLC:
+
+<Steps items={[
+  'Update to OpenPLC Runtime 4.3.0 or later.',
+  'Audit existing installations and confirm every administrator account is one you created.',
+  'Finish first-user setup right after installing, before anyone else can reach the device.',
+  'Keep PLCs behind firewalls and away from business networks.',
+]} />
+
+## Timeline
+
+<Timeline
+  totals={[['7 days', 'from report to vendor response'], ['8 days', 'from report to a released fix'], ['51 days', 'from report to public advisory']]}
+  events={[
+    { date: '2026-09-29', text: 'Report submitted to CISA' },
+    { date: '2026-10-06', text: 'Vendor reproduces the issue and agrees on severity' },
+    { date: '2026-10-07', text: 'Fix released in 4.3.0', big: true },
+    { date: '2026-10-23 to 11-12', text: 'Advisory drafted and reviewed with the vendor' },
+    { date: '2026-11-19', text: 'CISA publishes ICSA-26-323-01', big: true },
+  ]}
+/>
+
+## Takeaways
+
+**For developers.** First-run setup is an attack surface. If the first account becomes an administrator without a login, the check and the creation must happen as one atomic step. The same mistake appeared in Plane (CVE-2026-104970), an unrelated product that shares no code with OpenPLC.
+
+**For operators.** A device is most exposed before it is set up. Create the administrator account before connecting it to a network others can reach, and treat a reset device as a new one.
+
+**For researchers.** Review the advisory's JSON file as well as the preview. They can differ while an advisory is still in draft.
+
+<div class="sources">
+  <div>REFERENCES</div>
+  <Link href="https://www.cisa.gov/news-events/ics-advisories/icsa-26-323-01">CISA advisory ICSA-26-323-01</Link>
+  <Link href="https://github.com/cisagov/CSAF/blob/develop/csaf_files/OT/white/2026/icsa-26-323-01.json">CSAF JSON</Link>
+  <Link href="https://github.com/Autonomy-Logic/openplc-runtime">OpenPLC repository</Link>
+  <Link href="https://cwe.mitre.org/data/definitions/362.html">CWE-362</Link>
+</div>

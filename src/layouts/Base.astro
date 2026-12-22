@@ -1,0 +1,69 @@
+---
+import '@fontsource-variable/inter/index.css';
+import '@fontsource-variable/space-grotesk/index.css';
+import '@fontsource-variable/jetbrains-mono/index.css';
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import Link from '../components/Link.astro';
+import { nav, site } from '../data/site';
+
+interface Props { title?: string; description?: string; type?: 'website' | 'article'; progress?: boolean; index?: boolean }
+const { title = site.title, description = site.description, type = 'website', progress = false, index = true } = Astro.props;
+const home = Astro.url.pathname === '/';
+const page = new URL(Astro.url.pathname, site.url).href;
+// GitHub Pages cannot send headers, so the policy lives here. Nothing inline, nothing from other sites.
+const csp = [
+  "default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self'", "font-src 'self'",
+  "base-uri 'none'", "form-action 'none'", 'upgrade-insecure-requests',
+].join('; ');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content={csp} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {index ? <link rel="canonical" href={page} /> : <meta name="robots" content="noindex" />}
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={page} />
+    <meta property="og:image" content={`${site.url}/og.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FAF8F4" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B0E11" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name}, write-ups`} href="/rss.xml" />
+    <script is:inline src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="bar">
+      <a class="brand" href={home ? '#main' : '/'}>{site.name}</a>
+      <nav class="menu" aria-label="Main">
+        {nav.map((n) => <a class:list={['tab', { extra: n.id === 'skills' }]} href={home ? `#${n.id}` : `/#${n.id}`}>{n.label}</a>)}
+        <a class="resume" href={site.resume} target="_blank" rel="noopener">Resume</a>
+        <div class="themes js-only" role="group" aria-label="Theme">
+          <button type="button" data-set-theme="light" aria-label="Light theme" aria-pressed="false"><Icon name="sun" /></button>
+          <button type="button" data-set-theme="dark" aria-label="Dark theme" aria-pressed="false"><Icon name="moon" /></button>
+          <button type="button" data-set-theme="system" aria-label="Same as my device" aria-pressed="true"><Icon name="system" /></button>
+        </div>
+      </nav>
+      {progress && <div class="progress" aria-hidden="true"></div>}
+    </header>
+    <slot />
+    <footer class="foot">
+      <span>© {site.name}</span>
+      <span class="foot-links">
+        <Link href={site.links.github}><Icon name="github" size={15} />GitHub</Link>
+        <Link href={site.links.linkedin}><Icon name="linkedin" size={15} />LinkedIn</Link>
+      </span>
+    </footer>
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

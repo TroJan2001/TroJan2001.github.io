@@ -1,0 +1,35 @@
+---
+import Figure from './Figure.astro';
+const versions = [
+  { name: 'Version 3, used in the contest', fail: 'Failure means "malicious"', n: [24, 38, 106, 4], total: '75.6%', used: true },
+  { name: 'Version 4, balanced', fail: 'Failure means "benign"', n: [50, 12, 100, 10], total: '87.2%', used: false },
+];
+---
+<Figure label="FIGURE 4" title="Where each version was right and wrong" caption="Green is a correct answer and red is a mistake. Version 4 clears 26 more clean files, but lets 6 more malware files through." replay={false}>
+  <div class="two">
+    {versions.map((v) => (
+      <div>
+        <div class:list={['name', { used: v.used }]}>{v.name}</div><div class="fail">{v.fail}</div>
+        <div class="cells">
+          <div class="head">62 CLEAN FILES</div>
+          <div class="cell ok"><b>{v.n[0]}</b>called clean</div><div class="cell no"><b>{v.n[1]}</b>called malware</div>
+          <div class="head">110 MALWARE FILES</div>
+          <div class="cell ok"><b>{v.n[2]}</b>called malware</div><div class="cell no"><b>{v.n[3]}</b>called clean</div>
+        </div>
+        <div class="sum">Overall accuracy <span>{v.total}</span></div>
+      </div>
+    ))}
+  </div>
+</Figure>
+<style>
+  .two { display: flex; flex-wrap: wrap; gap: 32px; margin-top: 18px; } .two > div { flex: 1 1 260px; min-width: 0; }
+  .name { font-weight: 600; font-size: 16px; } .used { color: var(--accent); }
+  .fail { font-size: 14px; color: var(--dim); margin-bottom: 14px; }
+  .cells { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .head { grid-column: 1 / -1; font: 12px var(--mono); color: var(--dim); margin-top: 6px; }
+  .cell { padding: 14px 12px; border-radius: 8px; border: 1px solid; font-size: 14px; }
+  .cell b { display: block; font: 700 26px/1.2 var(--display); }
+  .ok { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, transparent); } .ok b { color: var(--good); }
+  .no { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); } .no b { color: var(--bad); }
+  .sum { margin-top: 14px; font-size: 14.5px; } .sum span { font-family: var(--mono); }
+</style>

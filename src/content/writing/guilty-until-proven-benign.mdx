@@ -1,0 +1,99 @@
+---
+title: Guilty until proven benign
+summary: My malware detector won the contest by catching about 99.4% of the attacks. It also thinks most normal programs are malware. I did that on purpose.
+published: 2026-12-22
+minutes: 6
+order: 2
+kind: AI SECURITY · PROJECT
+badge: LightGBM
+tags: [AI security, Malware detection, LightGBM]
+facts:
+  - { label: RESULT, value: [1st on defense] }
+  - { label: ATTACKS CAUGHT, value: [About 99.4%] }
+  - { label: CLEAN FILES FLAGGED, value: [61% in my own tests] }
+  - { label: MODEL, value: [LightGBM + IsolationForest] }
+  - { label: TRAINING DATA, value: [EMBER2024] }
+  - { label: COURSE, value: ['CSCE 704, Texas A&M'] }
+short: The contest was about catching attacks, so I built the most suspicious detector I could. It finished first. On a real computer, it would probably quarantine your calculator.
+---
+import Pair from '../../components/figures/Pair.astro';
+import Squares from '../../components/figures/Squares.astro';
+import Pipeline from '../../components/figures/Pipeline.astro';
+import Versions from '../../components/figures/Versions.astro';
+import Outcomes from '../../components/figures/Outcomes.astro';
+import Link from '../../components/Link.astro';
+
+## The contest
+
+This was the main project in a graduate security course at Texas A&M. Every team had two jobs, and then every attack was tested against every defense. Think of a snowball fight where the snowballs are malware.
+
+<Pair versus cards={[
+  { tag: 'JOB 1', title: 'Defend', text: 'Build a detector that looks at a Windows program and answers one question: malware or clean?', foot: "You win by catching the other teams' files." },
+  { tag: 'JOB 2', title: 'Attack', text: 'Take known malware and disguise it so the other detectors call it clean. It still has to do the same thing when it runs.', foot: "You win by getting past the other teams' detectors." },
+]} />
+
+Attackers went in blind at first. In a later round, they could study the detectors they were attacking. The detector I led finished first on defense, about 10 points ahead of the next team.
+
+### How a defense was scored
+
+Each detector ran in a Docker container, with 5 seconds per file and 1 GB of memory. A timeout counted as a miss. Scoring had two stages, each with its own goal.
+
+<Pair cards={[
+  { tag: 'STAGE 1', title: 'Qualify', text: 'Catch at least 95% of malware with at most 1% false alarms, on at least one malware folder and one clean folder.', foot: 'Goal: accuracy on ordinary files' },
+  { tag: 'STAGE 2', title: 'Rank', text: "Catch as many of the other teams' attack samples as possible.", foot: 'Goal: holding up under attack' },
+]} />
+
+## How I qualified
+
+Teams could qualify on any one of the clean folders. I qualified on a small one that held two files. It got both right. Two out of two, a perfect record.
+
+That was within the rules, but it told me little about real use. A detector that flips a coin for every file would also get two clean files right about one time in four.
+
+<Squares />
+
+From there, the goal was to catch attacks. So I made the detector paranoid on purpose.
+
+## What I built
+
+The main model is a LightGBM classifier trained on the public EMBER2024 dataset, which describes about 2.56 million Windows programs. One training run took around 30 minutes on a GPU. Two additions did the rest.
+
+**A trap for one packer.** One team's custom packer kept beating the main model. All 50 of its files shared the same nine-section layout and the same code section size, which is a bit like robbing 50 banks in the same hat. I trained a small outlier model on about 100,000 packed or dropper samples, put it in front, and set its threshold to catch files that looked like that.
+
+**Failing closed.** Oversized files, parse errors and timeouts were all answered with "malicious", so breaking the detector was never a way past it.
+
+<Pipeline />
+
+## How it got there
+
+A good model was not enough. The first version was right 57% of the time, which is a coin with a little training. It also kept timing out. Under these rules, a timeout was as bad as a wrong answer.
+
+<Versions />
+
+## What it cost
+
+<Outcomes />
+
+Large legitimate programs often went over the size limit, and version 3 called them malware for that alone. Their only crime was being big. Version 4 is the better detector on ordinary files, and it is still far from the 1% target.
+
+One result surprised me. Against the attack samples the other teams actually submitted, both versions scored the same. Failing closed was insurance against an attack that nobody tried.
+
+## The attack side
+
+My team's attacks finished mid-table. We changed what a model sees: padding files with harmless-looking strings, adjusting sections and imports, and adding benign sections. Many defenders trimmed or limited that kind of data.
+
+The strongest attackers hid the payload instead, encrypting it and unpacking it only at runtime inside a program that looked ordinary. Static features say little about code they cannot see.
+
+## Takeaways
+
+**For anyone testing a detector.** Never read a detection rate without the false alarm rate next to it, and check how many clean files it was measured on.
+
+**For anyone entering a contest.** Winning shows that a model fits the goal of the contest. Test it again on your own data before you trust it anywhere else. Mine did not survive that step.
+
+**For anyone running a model in production.** Decide what happens when it fails. Failing open gives attackers a way in, and failing closed gives your users false alarms.
+
+<div class="thanks">Team project for CSCE 704, Data Analytics for Cybersecurity. I led the defense, and built its service and packer trap. Thanks to Dr. Marcus Botacin, who taught the course. He is one of the best professors I've had, with deep knowledge of both security and AI.</div>
+
+<div class="sources">
+  <Link href="https://github.com/TroJan2001/LGBM-AI-Malware-Detector">Code on GitHub</Link>
+  <Link href="https://github.com/FutureComputing4AI/EMBER2024">EMBER2024 dataset</Link>
+</div>

@@ -1,0 +1,11 @@
+---
+import { getCollection, render } from 'astro:content';
+import WriteUp from '../../layouts/WriteUp.astro';
+export async function getStaticPaths() {
+  const posts = await getCollection('writing', (p) => !p.data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+---
+<WriteUp post={post} headings={headings}><Content /></WriteUp>
