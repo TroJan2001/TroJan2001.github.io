@@ -1,0 +1,5 @@
+# Found a problem with this site? Thank you for telling me.
+Contact: https://github.com/TroJan2001/trojan2001.github.io/security/advisories/new
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en, ar
+Canonical: https://trojan2001.github.io/.well-known/security.txt
