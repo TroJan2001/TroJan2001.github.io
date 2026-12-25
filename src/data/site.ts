@@ -6,6 +6,7 @@ export const site = {
   description:
     'Offensive security engineer and vulnerability researcher. Industrial, cloud and open-source security research, and production software.',
   resume: '/Noureddin_Lutfi_Resume.pdf',
+  atlas: 'https://trojan2001.github.io/TrojanAtlas/',
   links: {
     github: 'https://github.com/TroJan2001',
     hackerone: 'https://hackerone.com/tr0jan0ne?type=user',

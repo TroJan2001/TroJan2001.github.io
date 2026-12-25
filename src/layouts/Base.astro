@@ -44,7 +44,8 @@ const csp = [
     <header class="bar">
       <a class="brand" href={home ? '#main' : '/'}>{site.name}</a>
       <nav class="menu" aria-label="Main">
-        {nav.map((n) => <a class:list={['tab', { extra: n.id === 'skills' }]} href={home ? `#${n.id}` : `/#${n.id}`}>{n.label}</a>)}
+        {nav.map((n) => <a class:list={['tab', { extra: n.id === 'skills', 'extra-2': n.id === 'about' }]} href={home ? `#${n.id}` : `/#${n.id}`}>{n.label}</a>)}
+        <a class="tab atlas" href={site.atlas}><span class="long">Trojan</span>Atlas</a>
         <a class="resume" href={site.resume} target="_blank" rel="noopener">Resume</a>
         <div class="themes js-only" role="group" aria-label="Theme">
           <button type="button" data-set-theme="light" aria-label="Light theme" aria-pressed="false"><Icon name="sun" /></button>
