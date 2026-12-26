@@ -14,7 +14,6 @@ import openplc from '../assets/openplc.png';
 
 const posts = (await getCollection('writing', (p) => !p.data.draft)).sort((a, b) => a.data.order - b.data.order);
 const stack: [IconName, string][] = [['java', 'Java'], ['spring', 'Spring Boot'], ['react', 'React'], ['typescript', 'TypeScript'], ['postgresql', 'PostgreSQL']];
-const top = notes.areas[0][1];
 const profiles: [IconName, string, string][] = [
   ['github', 'GitHub', site.links.github],
   ['hackerone', 'HackerOne', site.links.hackerone],
@@ -24,7 +23,7 @@ const profiles: [IconName, string, string][] = [
 ---
 <Base>
   <main id="main">
-    <section class="hero">
+    <section class="hero" data-field>
       <div class="intro">
         <div class="who">
           <Image src={photo} alt="" width={64} height={64} densities={[1, 2]} loading="eager" class="face" />
@@ -143,13 +142,12 @@ const profiles: [IconName, string, string][] = [
             <div class="mono-label small">SECURITY · OPEN ON GITHUB · STILL GROWING</div>
             <h3>Cybersecurity knowledge base</h3>
             <p>My working reference for security testing. It starts with method, from scoping and threat modeling to reporting. Then it goes area by area, with index pages that connect techniques, tools and commands. Built from hands-on labs, coursework and research, and I keep adding to it.</p>
-            <dl class="numbers"><div><dt>linked notes</dt><dd>300+</dd></div><div><dt>areas</dt><dd>20</dd></div><div><dt>code blocks</dt><dd>850+</dd></div></dl>
-            <a class="more" href={site.atlas}>Browse TrojanAtlas <span class="go-right" aria-hidden="true">→</span></a>
+            <a class="more door-link" href={site.atlas} data-door><Icon name="atlas" size={17} class="door-icon" />Browse TrojanAtlas <span class="go-right" aria-hidden="true">→</span></a>
           </div>
           <div class="picture" data-play>
-            <div class="mono-label small dim">NOTES BY AREA</div>
-            {notes.areas.map(([name, n]) => (
-              <div class="bar-row"><span>{name}</span><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="rail" width="100" height="6" /><rect class="meter" width={(n / top) * 100} height="6" /></svg><span class="count">{n}</span></div>
+            <div class="mono-label small dim">WHAT IT COVERS</div>
+            {notes.areas.map(([name, topics]) => (
+              <div class="area-row part"><b>{name}</b><span>{topics}</span></div>
             ))}
             <div class="chips small">{notes.more.map((m) => <span>{m}</span>)}</div>
           </div>

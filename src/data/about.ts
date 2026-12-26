@@ -16,16 +16,17 @@ export const education = [
   ['TAMUctf 2025', 'Top 12 of about 400 teams'],
 ];
 
+// What TrojanAtlas covers. No counts: this site is not rebuilt when a note is added.
 export const notes = {
   areas: [
-    ['Windows and AD', 56],
-    ['Web', 39],
-    ['Network', 37],
-    ['Linux', 29],
-    ['Research and OSINT', 23],
-    ['Cryptography', 21],
-    ['AI security', 18],
-    ['DevSecOps', 14],
-  ] as [string, number][],
+    ['Windows and AD', 'Kerberos, NTLM, AD CS'],
+    ['Web', 'XSS, SQL injection, LFI'],
+    ['Network', 'Nmap, services, firewalls'],
+    ['Linux', 'Privilege escalation, SUID, cron'],
+    ['Research and OSINT', 'File discovery, forensics'],
+    ['Cryptography', 'Hashing, John the Ripper'],
+    ['AI security', 'Prompt injection, adversarial ML'],
+    ['DevSecOps', 'Docker, Kubernetes'],
+  ],
   more: ['Pentesting methodology', 'Pivoting', 'Shells', 'Binary exploitation', 'Cloud', 'Mobile', 'Wireless', 'Blue team', 'Social engineering', 'Python scripting', 'Operating systems', 'Fundamentals'],
 };

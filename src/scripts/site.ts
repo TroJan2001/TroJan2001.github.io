@@ -1,3 +1,5 @@
+import { field } from './field';
+
 const root = document.documentElement;
 const all = <T extends Element = HTMLElement>(s: string, from: ParentNode = document) => [...from.querySelectorAll<T>(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -55,7 +57,6 @@ track();
 all('[data-play]').forEach((f) => {
   const step = Number(f.dataset.step ?? 90);
   all('.part', f).forEach((e, i) => { e.style.animationDelay = `${i * step}ms`; });
-  all<SVGElement>('.meter', f).forEach((e, i) => { e.style.animationDelay = `${i * 70}ms`; });
   all<SVGPolylineElement>('polyline', f).forEach((e) => e.setAttribute('pathLength', '1'));
   all('.span', f).forEach((e) => {
     const width = (e.offsetParent as HTMLElement | null)?.offsetWidth || 1;
@@ -77,6 +78,10 @@ if (!calm) {
     x.target.classList.replace('wait', 'go');
     seen.unobserve(x.target);
   }), { threshold: 0.18, rootMargin: '0px 0px -5% 0px' });
-  all('.rise, [data-play]').forEach((e) => { e.classList.add('wait'); seen.observe(e); });
+  // Coming back from TrojanAtlas, what is on screen is already there: only the rest plays in.
+  const back = root.dataset.arriving === 'out';
+  const onScreen = (e: Element) => { const r = e.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; };
+  all('.rise, [data-play]').forEach((e) => { if (back && onScreen(e)) return; e.classList.add('wait'); seen.observe(e); });
 }
+field(calm);
 root.classList.add('ready');

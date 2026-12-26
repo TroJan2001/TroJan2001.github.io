@@ -3,6 +3,7 @@ import '@fontsource-variable/inter/index.css';
 import '@fontsource-variable/space-grotesk/index.css';
 import '@fontsource-variable/jetbrains-mono/index.css';
 import '../styles/global.css';
+import '../styles/passage.css';
 import Icon from '../components/Icon.astro';
 import Link from '../components/Link.astro';
 import { nav, site } from '../data/site';
@@ -42,6 +43,7 @@ const csp = [
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={`${site.name}, write-ups`} href="/rss.xml" />
     <script is:inline src="/theme.js"></script>
+    <script is:inline src="/passage.js"></script>
     {counter && <script is:inline async src="/count.js" data-goatcounter={counter}></script>}
   </head>
   <body>
@@ -49,9 +51,9 @@ const csp = [
     <header class="bar">
       <a class="brand" href={home ? '#main' : '/'}>{site.name}</a>
       <nav class="menu" aria-label="Main">
-        {nav.map((n) => <a class:list={['tab', { extra: n.id === 'skills', 'extra-2': n.id === 'about' }]} href={home ? `#${n.id}` : `/#${n.id}`}>{n.label}</a>)}
-        <a class="tab atlas" href={site.atlas}><span class="long">Trojan</span>Atlas</a>
-        <a class="resume" href={site.resume} target="_blank" rel="noopener">Resume</a>
+        {nav.map((n) => <a class="tab" href={home ? `#${n.id}` : `/#${n.id}`}><Icon name={n.id} size={16} />{n.label}</a>)}
+        <a class="door" href={site.atlas} data-door><Icon name="atlas" size={18} class="door-icon" /><span><span class="long">Trojan</span>Atlas</span><Icon name="away" size={13} class="away" /></a>
+        <a class="resume" href={site.resume} target="_blank" rel="noopener"><Icon name="resume" size={16} />Resume</a>
         <div class="themes js-only" role="group" aria-label="Theme">
           <button type="button" data-set-theme="light" aria-label="Light theme" aria-pressed="false"><Icon name="sun" /></button>
           <button type="button" data-set-theme="dark" aria-label="Dark theme" aria-pressed="false"><Icon name="moon" /></button>
@@ -61,7 +63,7 @@ const csp = [
       {progress && <div class="progress" aria-hidden="true"></div>}
     </header>
     <slot />
-    <footer class="foot">
+    <footer class="foot" id="end">
       <span>© {site.name}</span>
       <span class="foot-links">
         <Link href={site.links.github}><Icon name="github" size={15} />GitHub</Link>
