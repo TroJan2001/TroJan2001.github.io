@@ -21,6 +21,7 @@ npm run build     # builds to dist/ and runs the safety check
 | Links and the status box | `src/data/site.ts` |
 | Project cards | `src/pages/index.astro` |
 | Resume | replace `public/Noureddin_Lutfi_Resume.pdf` |
+| Google Search Console | `public/googlea1654b889215d111.html` proves that the site is mine. Keep it |
 | Colors | top of `src/styles/global.css` |
 
 **New write-up:** copy a file in `src/content/writing/`, change the block at the top, and write below it in Markdown. The file name becomes the address. The home page, RSS feed and sitemap update by themselves. `draft: true` keeps a page off the site, but this repository is public, so the file can still be read here.

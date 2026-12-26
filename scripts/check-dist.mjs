@@ -3,7 +3,8 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const dist = new URL('../dist/', import.meta.url).pathname;
-const files = (await readdir(dist, { recursive: true })).filter((f) => f.endsWith('.html'));
+// Google's ownership file (Search Console) is one line of text and not a page. It has to stay for good.
+const files = (await readdir(dist, { recursive: true })).filter((f) => f.endsWith('.html') && !/^google[0-9a-f]+\.html$/.test(f));
 const problems = [];
 const exists = async (p) => stat(p).then(() => true, () => false);
 
