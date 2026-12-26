@@ -11,10 +11,14 @@ interface Props { title?: string; description?: string; type?: 'website' | 'arti
 const { title = site.title, description = site.description, type = 'website', progress = false, index = true } = Astro.props;
 const home = Astro.url.pathname === '/';
 const page = new URL(Astro.url.pathname, site.url).href;
-// GitHub Pages cannot send headers, so the policy lives here. Nothing inline, nothing from other sites.
+// Page views go to GoatCounter once src/data/site.ts holds an account code. Its script is served from here.
+const code: string = site.counter;
+if (code && !/^[a-z0-9-]+$/.test(code)) throw new Error('counter in src/data/site.ts: only the code, without .goatcounter.com');
+const counter = code && index ? `https://${code}.goatcounter.com/count` : undefined;
+// GitHub Pages cannot send headers, so the policy lives here. Nothing inline, and only the counter leaves the site.
 const csp = [
   "default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self'", "font-src 'self'",
-  "base-uri 'none'", "form-action 'none'", 'upgrade-insecure-requests',
+  ...(counter ? [`connect-src ${counter}`] : []), "base-uri 'none'", "form-action 'none'", 'upgrade-insecure-requests',
 ].join('; ');
 ---
 <!doctype html>
@@ -38,6 +42,7 @@ const csp = [
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={`${site.name}, write-ups`} href="/rss.xml" />
     <script is:inline src="/theme.js"></script>
+    {counter && <script is:inline async src="/count.js" data-goatcounter={counter}></script>}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

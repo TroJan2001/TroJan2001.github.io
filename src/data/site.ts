@@ -7,6 +7,8 @@ export const site = {
     'Offensive security engineer and vulnerability researcher. Industrial, cloud and open-source security research, and production software.',
   resume: '/Noureddin_Lutfi_Resume.pdf',
   atlas: 'https://trojan2001.github.io/TrojanAtlas/',
+  // The code of the GoatCounter account that counts page views, the same one as in TrojanAtlas. Empty means that nothing is counted.
+  counter: 'trojan2001',
   links: {
     github: 'https://github.com/TroJan2001',
     hackerone: 'https://hackerone.com/tr0jan0ne?type=user',
